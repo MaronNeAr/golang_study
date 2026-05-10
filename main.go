@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"golang_study/pkg"
 	"golang_study/pkg/sub_pkg"
+	"math/rand"
 	"reflect"
 	"time"
 )
@@ -166,10 +167,15 @@ func reflectFunc(input interface{}) {
 }
 
 func main() {
-	// 1.for循环 + go routine
+	// 1.go routine
 	for i := 0; i < 5; i++ {
 		go routine(i)
 	}
+
+	go func(x int, y int) {
+		fmt.Println("x=", x, "y=", y)
+		fmt.Println("这是一个匿名函数...", x+y)
+	}(10, 20)
 
 	// 2.变量声明
 	var a int
@@ -324,5 +330,56 @@ func main() {
 	jsonStr, _ := json.Marshal(s)
 	fmt.Println(string(jsonStr))
 
-	time.Sleep(time.Millisecond * 100)
+	// 18.channel
+	ch := make(chan int, 5)
+	for i := 0; i < 5; i++ {
+		go func(i int) {
+			ch <- i
+			time.Sleep(time.Second * time.Duration(rand.Intn(5)))
+		}(i)
+	}
+
+	// 19.select
+	select {
+	case num1 := <-ch:
+		fmt.Println("channel num1=", num1)
+	case num2 := <-ch:
+		fmt.Println("channel num2=", num2)
+	}
+
+	//fmt.Println("channel num1=", <-ch)
+	//fmt.Println("channel num2=", <-ch)
+	fmt.Println("channel num3=", <-ch)
+	fmt.Println("channel num4=", <-ch)
+	fmt.Println("channel num5=", <-ch)
+
+	//cnt := 0
+	//for range ch {
+	//	cnt++
+	//	fmt.Println("channel num=", <-ch, "cnt=", cnt)
+	//}
+
+	// 20.channel 通信
+	ch = make(chan int, 3)
+	fmt.Println("-----------------")
+
+	go func() {
+		defer close(ch)
+
+		for i := 0; i < 5; i++ {
+			ch <- i
+			fmt.Println("子go程正在运行，发送的元素=", i)
+		}
+	}()
+
+	time.Sleep(time.Second * 2)
+
+	for i := 0; i < 5; i++ {
+		fmt.Println("pre: len=", len(ch), "cap(ch)=", cap(ch))
+		fmt.Println("channel num", i, "=", <-ch)
+		fmt.Println("post: len=", len(ch), "cap(ch)=", cap(ch))
+		fmt.Println("-----------------")
+	}
+
+	time.Sleep(time.Millisecond * 1000)
 }
