@@ -1,0 +1,11 @@
+# AI 辅助工具
+.aider*
+
+# 编译产物（Go 二进制文件）
+golang_study
+
+# IDE 配置目录（GoLand）
+.idea/
+
+# 意外生成的文件
+go
